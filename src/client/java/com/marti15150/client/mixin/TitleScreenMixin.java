@@ -126,14 +126,10 @@ public abstract class TitleScreenMixin extends Screen {
 	private Button marti15150$createInvisibleButton(
 			Component label, int x, int y, int w, int h, Button.OnPress onPress
 	) {
-		Button btn = new Button.Builder(label, onPress)
+		Button btn = Button.builder(label, onPress)
 				.bounds(x, y, w, h)
-				.build() {
-			@Override
-			public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-				// Intentionally empty: prevents vanilla or resource-pack button/icon rendering
-			}
-		};
+				.build();
+		btn.setAlpha(0.0F);
 		btn.visible = true;
 		btn.active = true;
 		return this.addRenderableWidget(btn);
