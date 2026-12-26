@@ -2,6 +2,9 @@
 	"required": true,
 	"package": "com.marti15150.client.mixin",
 	"compatibilityLevel": "JAVA_25",
-	"client": ["AbstractClientPlayerMixin"],
+	"client": [
+		"AbstractClientPlayerMixin",
+		"TitleScreenMixin"
+	],
 	"injectors": { "defaultRequire": 1 }
 }

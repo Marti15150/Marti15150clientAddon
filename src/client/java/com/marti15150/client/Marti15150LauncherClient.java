@@ -12,6 +12,7 @@ public class Marti15150LauncherClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		// Original account linking logic – kept intact
 		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
 			if (!shown && screen instanceof TitleScreen && !LinkStorage.isLinked()) {
 				if (LinkStorage.hasKey() && LinkStorage.link()) {
