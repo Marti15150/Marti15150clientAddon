@@ -4,7 +4,8 @@ import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.PlayerModelType;
@@ -63,7 +64,12 @@ public final class LocalSkin {
 					texture = null;
 					return;
 				}
-				Minecraft.getInstance().getTextureManager().register(ID, new DynamicTexture(() -> "marti15150 skin", image));
+
+				TextureResources resources = TextureResources.from2dImage(() -> "marti15150 skin", image);
+				Minecraft.getInstance().getTextureManager().registerProvider(
+						ID,
+						new ExternalTextureProvider(resources)
+				);
 				texture = new ClientAsset.ResourceTexture(ID, ID);
 			}
 		} catch (IOException e) {
