@@ -36,37 +36,6 @@ public abstract class TitleScreenMixin extends Screen {
 	);
 
 	@Unique
-	private static final Identifier PANORAMA_0 = Identifier.fromNamespaceAndPath(
-			"marti15150-launcher",
-			"textures/gui/title/background/panorama_0.png"
-	);
-	@Unique
-	private static final Identifier PANORAMA_1 = Identifier.fromNamespaceAndPath(
-			"marti15150-launcher",
-			"textures/gui/title/background/panorama_1.png"
-	);
-	@Unique
-	private static final Identifier PANORAMA_2 = Identifier.fromNamespaceAndPath(
-			"marti15150-launcher",
-			"textures/gui/title/background/panorama_2.png"
-	);
-	@Unique
-	private static final Identifier PANORAMA_3 = Identifier.fromNamespaceAndPath(
-			"marti15150-launcher",
-			"textures/gui/title/background/panorama_3.png"
-	);
-	@Unique
-	private static final Identifier PANORAMA_4 = Identifier.fromNamespaceAndPath(
-			"marti15150-launcher",
-			"textures/gui/title/background/panorama_4.png"
-	);
-	@Unique
-	private static final Identifier PANORAMA_5 = Identifier.fromNamespaceAndPath(
-			"marti15150-launcher",
-			"textures/gui/title/background/panorama_5.png"
-	);
-
-	@Unique
 	private final List<Button> marti15150$buttons = new ArrayList<>();
 
 	protected TitleScreenMixin(Component title) {
@@ -77,7 +46,7 @@ public abstract class TitleScreenMixin extends Screen {
 	private void marti15150$simplifyButtons(CallbackInfo ci) {
 		marti15150$clearVanillaExtras();
 
-		// Remove all vanilla widgets (including Realms notifications, buttons, splashes, etc.)
+		// Remove all vanilla TitleScreen widgets (including Realms buttons/notifications)
 		List<GuiEventListener> toRemove = new ArrayList<>(this.children());
 		for (GuiEventListener child : toRemove) {
 			if (child instanceof AbstractWidget widget) {
@@ -158,7 +127,6 @@ public abstract class TitleScreenMixin extends Screen {
 	@Inject(method = "extractRenderState", at = @At("HEAD"))
 	private void marti15150$beforeRender(GuiGraphicsExtractor graphics, CallbackInfo ci) {
 		marti15150$clearVanillaExtras();
-		// Also hide any late-added vanilla widgets (such as Realms notification icon)
 		for (GuiEventListener child : this.children()) {
 			if (child instanceof AbstractWidget widget && !marti15150$buttons.contains(widget)) {
 				widget.setAlpha(0.0F);
@@ -171,42 +139,17 @@ public abstract class TitleScreenMixin extends Screen {
 	private void marti15150$renderCustomMenu(GuiGraphicsExtractor graphics, CallbackInfo ci) {
 		int centerX = this.width / 2;
 
-		// Full-screen cover over any vanilla/resource-pack overlays, corner texts, or Realms icons
-		marti15150$drawPanoramaCover(graphics);
-
-		// Draw custom logo keeping 700x500 (7:5) aspect ratio
+		// Draw custom logo keeping 700x500 (7:5) aspect ratio on top of vanilla panorama
 		int logoW = 140;
 		int logoH = 100;
 		int logoX = centerX - logoW / 2;
 		int logoY = (this.height / 2 + 8) - logoH - 10;
 		graphics.blit(MARTI_LOGO, logoX, logoY, 0, 0, logoW, logoH, logoW, logoH);
 
-		// Draw custom rounded black pill buttons directly in code
+		// Draw custom rounded black pill buttons only on TitleScreen
 		for (Button button : marti15150$buttons) {
 			marti15150$drawPillButton(graphics, button);
 		}
-	}
-
-	@Unique
-	private void marti15150$drawPanoramaCover(GuiGraphicsExtractor graphics) {
-		// Subtle dark-blue/night tint fallback so even before panorama loads there are no stray pixels
-		graphics.fill(0, 0, this.width, this.height, 0xFF0E1624);
-
-		// Slowly rotate across the mod's own panorama faces (immune to texture packs)
-		float yaw = (System.currentTimeMillis() % 60000L) / 60000.0F * 360.0F;
-		Identifier face = marti15150$selectPanoramaFace(yaw);
-		graphics.blit(face, 0, 0, 0, 0, this.width, this.height, this.width, this.height);
-	}
-
-	@Unique
-	private Identifier marti15150$selectPanoramaFace(float yaw) {
-		int sector = ((int) (yaw / 90.0F)) % 4;
-		return switch (sector) {
-			case 0 -> PANORAMA_0;
-			case 1 -> PANORAMA_1;
-			case 2 -> PANORAMA_2;
-			default -> PANORAMA_3;
-		};
 	}
 
 	@Unique
