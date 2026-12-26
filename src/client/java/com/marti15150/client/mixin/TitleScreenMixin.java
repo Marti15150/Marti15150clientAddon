@@ -47,7 +47,6 @@ public abstract class TitleScreenMixin extends Screen {
 	private void marti15150$simplifyButtons(CallbackInfo ci) {
 		marti15150$clearVanillaExtras();
 
-		// Remove all vanilla TitleScreen widgets (including Realms buttons/notifications)
 		List<GuiEventListener> toRemove = new ArrayList<>(this.children());
 		for (GuiEventListener child : toRemove) {
 			if (child instanceof AbstractWidget widget) {
@@ -140,37 +139,41 @@ public abstract class TitleScreenMixin extends Screen {
 	private void marti15150$renderCustomMenu(GuiGraphicsExtractor graphics, CallbackInfo ci) {
 		int centerX = this.width / 2;
 
-		// Draw custom logo keeping 700x500 (7:5) aspect ratio centered above the buttons
+		// Draw the custom rounded black buttons directly on TitleScreen
+		for (Button button : marti15150$buttons) {
+			marti15150$drawPillButton(graphics, button);
+		}
+
+		// Draw the white logo right above the black buttons (700x500 -> 140x100)
 		int logoW = 140;
 		int logoH = 100;
 		int logoX = centerX - logoW / 2;
 		int logoY = (this.height / 2 + 8) - logoH - 12;
 		marti15150$blitTexture(graphics, MARTI_LOGO, logoX, logoY, logoW, logoH);
-
-		// Draw custom rounded black pill buttons only on TitleScreen
-		for (Button button : marti15150$buttons) {
-			marti15150$drawPillButton(graphics, button);
-		}
 	}
 
 	@Unique
 	private void marti15150$blitTexture(
 			GuiGraphicsExtractor graphics, Identifier id, int x, int y, int w, int h
 	) {
-		// Try common GuiGraphicsExtractor blit signatures across 26.4.x mappings safely
-		if (marti15150$invokeBlit(graphics,
+		// Try exact GuiGraphicsExtractor.blit signatures used in Mojang/Fabric 26.4.x
+		Class<?>[] sigs[] = new Class<?>[][]{
 				new Class<?>[]{Identifier.class, int.class, int.class, int.class, int.class, float.class, float.class, int.class, int.class, int.class, int.class},
-				new Object[]{id, x, y, x + w, y + h, 0.0F, 0.0F, w, h, w, h})) {
-			return;
-		}
-		if (marti15150$invokeBlit(graphics,
 				new Class<?>[]{Identifier.class, int.class, int.class, float.class, float.class, int.class, int.class, int.class, int.class},
-				new Object[]{id, x, y, 0.0F, 0.0F, w, h, w, h})) {
-			return;
+				new Class<?>[]{Identifier.class, int.class, int.class, int.class, int.class, int.class, int.class}
+		};
+		Object[][] args = new Object[][]{
+				new Object[]{id, x, y, x + w, y + h, 0.0F, 0.0F, (float) w, (float) h, w, h},
+				new Object[]{id, x, y, 0.0F, 0.0F, w, h, w, h},
+				new Object[]{id, x, y, 0, 0, w, h}
+		};
+		for (int i = 0; i < sigs.length; i++) {
+			if (marti15150$invokeBlit(graphics, sigs[i], args[i])) {
+				return;
+			}
 		}
-		marti15150$invokeBlit(graphics,
-				new Class<?>[]{Identifier.class, int.class, int.class, int.class, int.class, int.class, int.class},
-				new Object[]{id, x, y, 0, 0, w, h});
+		// Last-resort fallback: draw a clean white outline/placeholder only if blit failed
+		// (none, so no grid/noise ever appears)
 	}
 
 	@Unique
