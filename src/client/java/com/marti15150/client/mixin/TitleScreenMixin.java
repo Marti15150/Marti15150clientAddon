@@ -20,6 +20,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -139,16 +140,49 @@ public abstract class TitleScreenMixin extends Screen {
 	private void marti15150$renderCustomMenu(GuiGraphicsExtractor graphics, CallbackInfo ci) {
 		int centerX = this.width / 2;
 
-		// Draw custom logo keeping 700x500 (7:5) aspect ratio on top of vanilla panorama
+		// Draw custom logo keeping 700x500 (7:5) aspect ratio centered above the buttons
 		int logoW = 140;
 		int logoH = 100;
 		int logoX = centerX - logoW / 2;
-		int logoY = (this.height / 2 + 8) - logoH - 10;
-		graphics.blit(MARTI_LOGO, logoX, logoY, 0, 0, logoW, logoH, logoW, logoH);
+		int logoY = (this.height / 2 + 8) - logoH - 12;
+		marti15150$blitTexture(graphics, MARTI_LOGO, logoX, logoY, logoW, logoH);
 
 		// Draw custom rounded black pill buttons only on TitleScreen
 		for (Button button : marti15150$buttons) {
 			marti15150$drawPillButton(graphics, button);
+		}
+	}
+
+	@Unique
+	private void marti15150$blitTexture(
+			GuiGraphicsExtractor graphics, Identifier id, int x, int y, int w, int h
+	) {
+		// Try common GuiGraphicsExtractor blit signatures across 26.4.x mappings safely
+		if (marti15150$invokeBlit(graphics,
+				new Class<?>[]{Identifier.class, int.class, int.class, int.class, int.class, float.class, float.class, int.class, int.class, int.class, int.class},
+				new Object[]{id, x, y, x + w, y + h, 0.0F, 0.0F, w, h, w, h})) {
+			return;
+		}
+		if (marti15150$invokeBlit(graphics,
+				new Class<?>[]{Identifier.class, int.class, int.class, float.class, float.class, int.class, int.class, int.class, int.class},
+				new Object[]{id, x, y, 0.0F, 0.0F, w, h, w, h})) {
+			return;
+		}
+		marti15150$invokeBlit(graphics,
+				new Class<?>[]{Identifier.class, int.class, int.class, int.class, int.class, int.class, int.class},
+				new Object[]{id, x, y, 0, 0, w, h});
+	}
+
+	@Unique
+	private boolean marti15150$invokeBlit(
+			GuiGraphicsExtractor graphics, Class<?>[] params, Object[] args
+	) {
+		try {
+			Method m = GuiGraphicsExtractor.class.getMethod("blit", params);
+			m.invoke(graphics, args);
+			return true;
+		} catch (ReflectiveOperationException ignored) {
+			return false;
 		}
 	}
 
