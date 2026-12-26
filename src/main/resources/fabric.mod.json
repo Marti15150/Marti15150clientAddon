@@ -1,0 +1,28 @@
+{
+	"schemaVersion": 1,
+	"id": "marti15150-launcher",
+	"version": "${version}",
+	"name": "Marti15150 Launcher",
+	"description": "Account linking for the Marti15150 app.",
+	"authors": [
+		"marti15150"
+	],
+	"contact": {},
+	"license": "CC0-1.0",
+	"icon": "assets/marti15150-launcher/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"main": [
+			"com.marti15150.Marti15150Launcher"
+		],
+		"client": [
+			"com.marti15150.client.Marti15150LauncherClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4.1",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
