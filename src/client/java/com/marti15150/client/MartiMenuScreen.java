@@ -15,8 +15,8 @@ import java.util.List;
 
 public class MartiMenuScreen extends Screen {
 	private static final Identifier LOGO = Identifier.fromNamespaceAndPath("marti15150-launcher", "textures/gui/title/marti_logo.png");
-	private static final int LOGO_WIDTH = 100;
-	private static final int LOGO_HEIGHT = 100;
+	private static final int LOGO_WIDTH = 50;
+	private static final int LOGO_HEIGHT = 50;
 
 	private final List<Button> buttons = new ArrayList<>();
 
