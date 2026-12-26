@@ -130,7 +130,6 @@ public abstract class TitleScreenMixin extends Screen {
 				.bounds(x, y, w, h)
 				.build();
 		btn.setAlpha(0.0F);
-		btn.visible = true;
 		btn.active = true;
 		return this.addRenderableWidget(btn);
 	}
@@ -162,7 +161,7 @@ public abstract class TitleScreenMixin extends Screen {
 		// Also hide any late-added vanilla widgets (such as Realms notification icon)
 		for (GuiEventListener child : this.children()) {
 			if (child instanceof AbstractWidget widget && !marti15150$buttons.contains(widget)) {
-				widget.visible = false;
+				widget.setAlpha(0.0F);
 				widget.active = false;
 			}
 		}
