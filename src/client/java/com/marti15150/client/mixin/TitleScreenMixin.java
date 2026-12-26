@@ -1,6 +1,5 @@
 package com.marti15150.client.mixin;
 
-import com.marti15150.client.CustomTitleScreen;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -47,15 +46,15 @@ public abstract class TitleScreenMixin extends Screen {
 
 		// Only the 4 buttons from the screenshot
 		this.addRenderableWidget(Button.builder(Component.literal("Singleplayer"), b -> {
-			this.minecraft.setScreen(new SelectWorldScreen(this));
+			this.minecraft.gui.setScreen(new SelectWorldScreen(this));
 		}).bounds(centerX - buttonWidth / 2, startY, buttonWidth, buttonHeight).build());
 
 		this.addRenderableWidget(Button.builder(Component.literal("Multiplayer"), b -> {
-			this.minecraft.setScreen(new JoinMultiplayerScreen(this));
+			this.minecraft.gui.setScreen(new JoinMultiplayerScreen(this));
 		}).bounds(centerX - buttonWidth / 2, startY + spacing, buttonWidth, buttonHeight).build());
 
 		this.addRenderableWidget(Button.builder(Component.literal("Options"), b -> {
-			this.minecraft.setScreen(new OptionsScreen(this, this.minecraft.options));
+			this.minecraft.gui.setScreen(new OptionsScreen(this, this.minecraft.options));
 		}).bounds(centerX - 102, startY + spacing * 2, 98, buttonHeight).build());
 
 		this.addRenderableWidget(Button.builder(Component.literal("Quit"), b -> {
