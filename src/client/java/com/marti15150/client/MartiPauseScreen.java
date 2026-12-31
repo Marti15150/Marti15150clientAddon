@@ -96,7 +96,7 @@ public class MartiPauseScreen extends MartiScreen {
 		graphics.pose().scale(scale, scale);
 		int right = designWidth - 1920;
 
-		image(graphics, "character", (designWidth - 888) * 445 / 1032 - 236, designHeight - 969, 473, 802);
+		character(graphics, (designWidth - 888) * 445 / 1032 - 236, designHeight - 969);
 		graphics.fill(right + 1032, 0, designWidth, designHeight, 0x55000000);
 
 		rounded(graphics, 31, 15, 300, 91, 28, 0x99000000);

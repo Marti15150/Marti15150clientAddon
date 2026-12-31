@@ -5,7 +5,8 @@
 	"client": [
 		"AbstractClientPlayerMixin",
 		"TitleScreenMixin",
-		"PanoramaMixin"
+		"PanoramaMixin",
+		"MenuFpsMixin"
 	],
 	"injectors": { "defaultRequire": 1 }
 }

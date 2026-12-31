@@ -116,4 +116,60 @@ public abstract class MartiScreen extends Screen {
 		word(graphics, "S", 0, 0);
 		graphics.pose().popMatrix();
 	}
+
+	protected void character(GuiGraphicsExtractor graphics, int left, int top) {
+		if (!MenuSkin.ready()) {
+			image(graphics, "character", left, top, 473, 802);
+			return;
+		}
+		float p = 28.4F;
+		float center = left + 236;
+		float head = top + 14;
+		int arm = MenuSkin.slim ? 3 : 4;
+		boolean old = MenuSkin.legacy;
+
+		leg(graphics, center - 2 * p, head + 19 * p, 0.55F, 4, 20, 4, 36);
+		leg(graphics, center + 2 * p, head + 19 * p, -0.55F, old ? 4 : 20, old ? 20 : 52, 4, 52);
+
+		part(graphics, center - 4 * p, head + 8 * p, p, p, 20, 20, 8, 12);
+		if (!old) {
+			layer(graphics, center - 4 * p, head + 8 * p, p, p, 20, 36, 8, 12);
+		}
+
+		part(graphics, center - (4 + arm) * p, head + 8 * p, p, p, 44, 20, arm, 12);
+		part(graphics, center + 4 * p, head + 8 * p, p, p, old ? 44 : 36, old ? 20 : 52, arm, 12);
+		if (!old) {
+			layer(graphics, center - (4 + arm) * p, head + 8 * p, p, p, 44, 36, arm, 12);
+			layer(graphics, center + 4 * p, head + 8 * p, p, p, 52, 52, arm, 12);
+		}
+
+		part(graphics, center - 4 * p, head, p, p, 8, 8, 8, 8);
+		layer(graphics, center - 4 * p, head, p, p, 40, 8, 8, 8);
+	}
+
+	private void leg(GuiGraphicsExtractor graphics, float x, float y, float angle, int u, int v, int layerU, int layerV) {
+		float p = 28.4F;
+		graphics.pose().pushMatrix();
+		graphics.pose().translate(x, y);
+		graphics.pose().rotate(angle);
+		part(graphics, -2 * p, -p, p, p * 0.85F, u, v, 4, 12);
+		if (!MenuSkin.legacy) {
+			layer(graphics, -2 * p, -p, p, p * 0.85F, layerU, layerV, 4, 12);
+		}
+		graphics.pose().popMatrix();
+	}
+
+	private void layer(GuiGraphicsExtractor graphics, float x, float y, float px, float py, int u, int v, int w, int h) {
+		float wide = px * (w + 1) / w;
+		float tall = py * (h + 1) / h;
+		part(graphics, x - px / 2, y - py / 2, wide, tall, u, v, w, h);
+	}
+
+	private void part(GuiGraphicsExtractor graphics, float x, float y, float px, float py, int u, int v, int w, int h) {
+		graphics.pose().pushMatrix();
+		graphics.pose().translate(x, y);
+		graphics.pose().scale(px, py);
+		graphics.blit(GuiPipeline.TEXTURED, MenuSkin.ID, 0, 0, u, v, w, h, 64, MenuSkin.legacy ? 32 : 64);
+		graphics.pose().popMatrix();
+	}
 }

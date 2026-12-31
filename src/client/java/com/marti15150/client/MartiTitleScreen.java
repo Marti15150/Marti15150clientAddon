@@ -50,7 +50,7 @@ public class MartiTitleScreen extends MartiScreen {
 		graphics.pose().pushMatrix();
 		graphics.pose().scale(scale, scale);
 		image(graphics, "title", (designWidth - 1602) / 2, 59, 1602, 135);
-		image(graphics, "character", (designWidth - 473) / 2, designHeight * 260 / 1200, 473, 802);
+		character(graphics, (designWidth - 473) / 2, designHeight * 260 / 1200);
 		for (int i = 0; i < NAMES.length; i++) {
 			int x = hover(graphics, 29, itemY(i) - 9, WIDTHS[i], 64) ? 47 : 29;
 			image(graphics, NAMES[i], x, itemY(i), WIDTHS[i], 46);
