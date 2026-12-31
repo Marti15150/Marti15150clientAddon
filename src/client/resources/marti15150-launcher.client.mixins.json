@@ -3,10 +3,10 @@
 	"package": "com.marti15150.client.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
-		"AbstractClientPlayerMixin",
 		"TitleScreenMixin",
-		"PanoramaMixin",
 		"MenuFpsMixin"
 	],
-	"injectors": { "defaultRequire": 1 }
+	"injectors": {
+		"defaultRequire": 1
+	}
 }
