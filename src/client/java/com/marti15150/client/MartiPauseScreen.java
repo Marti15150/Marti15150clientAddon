@@ -123,7 +123,7 @@ public class MartiPauseScreen extends MartiScreen {
 				hover(graphics, right + 1098, 755, 739, 87) ? 0xFFFF3A42 : 0xFFED1C24);
 		image(graphics, "main_menu", right + 1290, 784, 338, 30);
 
-		rounded(graphics, designWidth - 378, designHeight - 116, 359, 106, 28, 0x66000000);
+		rounded(graphics, designWidth - 378, designHeight - 116, 359, 106, 28, 0x99000000);
 		word(graphics, minecraft.getFps() + " FPS", designWidth - 355, designHeight - 76);
 		String usage = cpuText();
 		word(graphics, usage, designWidth - 42 - textWidth(usage), designHeight - 76);
