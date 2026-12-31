@@ -28,7 +28,12 @@ public final class MenuSkin {
 	private static final Path ACCOUNT = DIR.resolve("account.png");
 	private static final Path ACCOUNT_MODEL = DIR.resolve("account.txt");
 
+	public static final Identifier CAPE_ID = Identifier.fromNamespaceAndPath("marti15150-launcher", "menu_cape");
+	private static final Path CAPE = DIR.resolve("cape.png");
+
 	public static boolean slim;
+	public static boolean cape;
+	private static long capeModified;
 	public static boolean legacy;
 
 	private static boolean loaded;
@@ -48,6 +53,7 @@ public final class MenuSkin {
 		if (now >= nextCheck) {
 			nextCheck = now + 1000;
 			reload();
+			reloadCape();
 		}
 		return loaded;
 	}
@@ -86,6 +92,34 @@ public final class MenuSkin {
 		}
 	}
 
+	private static void reloadCape() {
+		try {
+			if (!Files.exists(CAPE)) {
+				cape = false;
+				capeModified = 0;
+				return;
+			}
+			long modified = Files.getLastModifiedTime(CAPE).toMillis();
+			if (modified == capeModified) {
+				return;
+			}
+			capeModified = modified;
+			try (InputStream in = Files.newInputStream(CAPE)) {
+				NativeImage image = NativeImage.read(in);
+				if (image.getWidth() != 64 || image.getHeight() != 32) {
+					image.close();
+					cape = false;
+					return;
+				}
+				TextureResources resources = TextureResources.from2dImage(() -> "marti15150 menu cape", image);
+				Minecraft.getInstance().getTextureManager().registerProvider(CAPE_ID, new ExternalTextureProvider(resources));
+				cape = true;
+			}
+		} catch (IOException e) {
+			cape = false;
+		}
+	}
+
 	private static boolean localSlim() {
 		try {
 			return JsonParser.parseString(Files.readString(DIR.resolve("skin.json")))
@@ -101,24 +135,34 @@ public final class MenuSkin {
 				String encoded = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8))
 						.getAsJsonObject().getAsJsonArray("properties").get(0).getAsJsonObject()
 						.get("value").getAsString();
-				JsonObject skin = JsonParser.parseString(
+				JsonObject textures = JsonParser.parseString(
 								new String(Base64.getDecoder().decode(encoded), StandardCharsets.UTF_8))
-						.getAsJsonObject().getAsJsonObject("textures").getAsJsonObject("SKIN");
-				String url = skin.get("url").getAsString().replace("http://", "https://");
+						.getAsJsonObject().getAsJsonObject("textures");
+				Files.createDirectories(DIR);
+				if (textures.has("CAPE")) {
+					save(textures.getAsJsonObject("CAPE").get("url").getAsString(), CAPE);
+				} else {
+					Files.deleteIfExists(CAPE);
+				}
+				JsonObject skin = textures.getAsJsonObject("SKIN");
+				String url = skin.get("url").getAsString();
 				boolean thin = skin.has("metadata")
 						&& skin.getAsJsonObject("metadata").get("model").getAsString().equals("slim");
-				Files.createDirectories(DIR);
-				Path temp = DIR.resolve("account.tmp");
-				try (InputStream png = open(url)) {
-					Files.copy(png, temp, StandardCopyOption.REPLACE_EXISTING);
-				}
 				Files.writeString(ACCOUNT_MODEL, thin ? "slim" : "wide");
-				Files.move(temp, ACCOUNT, StandardCopyOption.REPLACE_EXISTING);
+				save(url, ACCOUNT);
 			} catch (IOException | RuntimeException ignored) {
 			}
 		}, "marti15150-skin");
 		thread.setDaemon(true);
 		thread.start();
+	}
+
+	private static void save(String url, Path target) throws IOException {
+		Path temp = target.resolveSibling(target.getFileName() + ".tmp");
+		try (InputStream png = open(url.replace("http://", "https://"))) {
+			Files.copy(png, temp, StandardCopyOption.REPLACE_EXISTING);
+		}
+		Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
 	}
 
 	private static InputStream open(String url) throws IOException {

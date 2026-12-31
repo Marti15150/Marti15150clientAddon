@@ -118,58 +118,54 @@ public abstract class MartiScreen extends Screen {
 	}
 
 	protected void character(GuiGraphicsExtractor graphics, int left, int top) {
-		if (!MenuSkin.ready()) {
-			image(graphics, "character", left, top, 473, 802);
-			return;
-		}
-		float p = 28.4F;
+		boolean custom = MenuSkin.ready();
+		Identifier skin = custom ? MenuSkin.ID
+				: Identifier.withDefaultNamespace("textures/entity/player/wide/steve.png");
+		float p = 26.0F;
 		float center = left + 236;
 		float head = top + 14;
-		int arm = MenuSkin.slim ? 3 : 4;
-		boolean old = MenuSkin.legacy;
+		int arm = custom && MenuSkin.slim ? 3 : 4;
+		boolean old = custom && MenuSkin.legacy;
+		int height = old ? 32 : 64;
 
-		leg(graphics, center - 2 * p, head + 19 * p, 0.55F, 4, 20, 4, 36);
-		leg(graphics, center + 2 * p, head + 19 * p, -0.55F, old ? 4 : 20, old ? 20 : 52, 4, 52);
+		if (MenuSkin.cape) {
+			part(graphics, MenuSkin.CAPE_ID, center - 6 * p, head + 8 * p, p * 1.2F, p * 1.0625F, 12, 1, 10, 16, 32);
+		}
 
-		part(graphics, center - 4 * p, head + 8 * p, p, p, 20, 20, 8, 12);
+		part(graphics, skin, center - 4 * p, head + 20 * p, p, p, 4, 20, 4, 12, height);
+		part(graphics, skin, center, head + 20 * p, p, p, old ? 4 : 20, old ? 20 : 52, 4, 12, height);
 		if (!old) {
-			layer(graphics, center - 4 * p, head + 8 * p, p, p, 20, 36, 8, 12);
+			layer(graphics, skin, center - 4 * p, head + 20 * p, p, 4, 36, 4, 12);
+			layer(graphics, skin, center, head + 20 * p, p, 4, 52, 4, 12);
 		}
 
-		part(graphics, center - (4 + arm) * p, head + 8 * p, p, p, 44, 20, arm, 12);
-		part(graphics, center + 4 * p, head + 8 * p, p, p, old ? 44 : 36, old ? 20 : 52, arm, 12);
+		part(graphics, skin, center - 4 * p, head + 8 * p, p, p, 20, 20, 8, 12, height);
 		if (!old) {
-			layer(graphics, center - (4 + arm) * p, head + 8 * p, p, p, 44, 36, arm, 12);
-			layer(graphics, center + 4 * p, head + 8 * p, p, p, 52, 52, arm, 12);
+			layer(graphics, skin, center - 4 * p, head + 8 * p, p, 20, 36, 8, 12);
 		}
 
-		part(graphics, center - 4 * p, head, p, p, 8, 8, 8, 8);
-		layer(graphics, center - 4 * p, head, p, p, 40, 8, 8, 8);
-	}
-
-	private void leg(GuiGraphicsExtractor graphics, float x, float y, float angle, int u, int v, int layerU, int layerV) {
-		float p = 28.4F;
-		graphics.pose().pushMatrix();
-		graphics.pose().translate(x, y);
-		graphics.pose().rotate(angle);
-		part(graphics, -2 * p, -p, p, p * 0.85F, u, v, 4, 12);
-		if (!MenuSkin.legacy) {
-			layer(graphics, -2 * p, -p, p, p * 0.85F, layerU, layerV, 4, 12);
+		part(graphics, skin, center - (4 + arm) * p, head + 8 * p, p, p, 44, 20, arm, 12, height);
+		part(graphics, skin, center + 4 * p, head + 8 * p, p, p, old ? 44 : 36, old ? 20 : 52, arm, 12, height);
+		if (!old) {
+			layer(graphics, skin, center - (4 + arm) * p, head + 8 * p, p, 44, 36, arm, 12);
+			layer(graphics, skin, center + 4 * p, head + 8 * p, p, 52, 52, arm, 12);
 		}
-		graphics.pose().popMatrix();
+
+		part(graphics, skin, center - 4 * p, head, p, p, 8, 8, 8, 8, height);
+		layer(graphics, skin, center - 4 * p, head, p, 40, 8, 8, 8);
 	}
 
-	private void layer(GuiGraphicsExtractor graphics, float x, float y, float px, float py, int u, int v, int w, int h) {
-		float wide = px * (w + 1) / w;
-		float tall = py * (h + 1) / h;
-		part(graphics, x - px / 2, y - py / 2, wide, tall, u, v, w, h);
+	private void layer(GuiGraphicsExtractor graphics, Identifier skin, float x, float y, float p, int u, int v, int w, int h) {
+		int height = MenuSkin.ready() && MenuSkin.legacy ? 32 : 64;
+		part(graphics, skin, x - p / 2, y - p / 2, p * (w + 1) / w, p * (h + 1) / h, u, v, w, h, height);
 	}
 
-	private void part(GuiGraphicsExtractor graphics, float x, float y, float px, float py, int u, int v, int w, int h) {
+	private void part(GuiGraphicsExtractor graphics, Identifier texture, float x, float y, float px, float py,
+			int u, int v, int w, int h, int textureHeight) {
 		graphics.pose().pushMatrix();
 		graphics.pose().translate(x, y);
 		graphics.pose().scale(px, py);
-		graphics.blit(GuiPipeline.TEXTURED, MenuSkin.ID, 0, 0, u, v, w, h, 64, MenuSkin.legacy ? 32 : 64);
+		graphics.blit(GuiPipeline.TEXTURED, texture, 0, 0, u, v, w, h, 64, textureHeight);
 		graphics.pose().popMatrix();
 	}
 }
