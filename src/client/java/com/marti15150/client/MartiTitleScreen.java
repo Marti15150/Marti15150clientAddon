@@ -41,7 +41,12 @@ public class MartiTitleScreen extends MartiScreen {
 
 	@Override
 	public void extractBackground(GuiGraphicsExtractor graphics) {
-		extractPanorama(graphics);
+		float cover = Math.max(width / 1920.0F, height / 1198.0F);
+		graphics.pose().pushMatrix();
+		graphics.pose().translate((width - 1920 * cover) / 2, (height - 1198 * cover) / 2);
+		graphics.pose().scale(cover, cover);
+		image(graphics, "background", 0, 0, 1920, 1198);
+		graphics.pose().popMatrix();
 	}
 
 	@Override

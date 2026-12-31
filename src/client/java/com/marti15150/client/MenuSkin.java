@@ -11,7 +11,6 @@ import net.minecraft.resources.Identifier;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.net.URI;
 import java.net.URLConnection;
 import java.nio.charset.StandardCharsets;
@@ -132,7 +131,13 @@ public final class MenuSkin {
 	private static void download(String uuid) {
 		Thread thread = new Thread(() -> {
 			try (InputStream in = open("https://sessionserver.mojang.com/session/minecraft/profile/" + uuid)) {
-				String encoded = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8))
+				byte[] body = in.readAllBytes();
+				if (body.length == 0) {
+					Files.deleteIfExists(ACCOUNT);
+					Files.deleteIfExists(CAPE);
+					return;
+				}
+				String encoded = JsonParser.parseString(new String(body, StandardCharsets.UTF_8))
 						.getAsJsonObject().getAsJsonArray("properties").get(0).getAsJsonObject()
 						.get("value").getAsString();
 				JsonObject textures = JsonParser.parseString(
@@ -143,6 +148,10 @@ public final class MenuSkin {
 					save(textures.getAsJsonObject("CAPE").get("url").getAsString(), CAPE);
 				} else {
 					Files.deleteIfExists(CAPE);
+				}
+				if (!textures.has("SKIN")) {
+					Files.deleteIfExists(ACCOUNT);
+					return;
 				}
 				JsonObject skin = textures.getAsJsonObject("SKIN");
 				String url = skin.get("url").getAsString();
