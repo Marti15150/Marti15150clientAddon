@@ -10,6 +10,8 @@ Fabric client mod for the Marti15150 client.
 - **Simplified Title Screen** – only 4 buttons (Singleplayer, Multiplayer, Options, Quit)
 - **Custom logo** – the white house + figure logo drawn on the title screen
 
+- **New main menu and pause menu** – the **S** button switches between the new and the old menus
+
 ## How it works
 
 ### Panorama

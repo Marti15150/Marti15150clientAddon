@@ -20,8 +20,15 @@ public class MartiMenuScreen extends Screen {
 
 	private final List<Button> buttons = new ArrayList<>();
 
-	public MartiMenuScreen() {
+	private final Screen vanilla;
+
+	public MartiMenuScreen(Screen vanilla) {
 		super(Component.literal("Marti15150 Client"));
+		this.vanilla = vanilla;
+	}
+
+	Screen vanilla() {
+		return vanilla;
 	}
 
 	@Override
