@@ -66,17 +66,13 @@ public class Marti15150LauncherClient implements ClientModInitializer {
 	}
 
 	private static void swapPause(Minecraft client, Screen screen) {
-		List<AbstractWidget> hidden = new ArrayList<>();
-		for (AbstractWidget widget : Screens.getWidgets(screen)) {
-			if (widget.visible) {
-				widget.visible = false;
-				hidden.add(widget);
-			}
-		}
+		List<AbstractWidget> widgets = Screens.getWidgets(screen);
+		List<AbstractWidget> hidden = new ArrayList<>(widgets);
+		widgets.clear();
 		boolean[] removed = {false};
 		ScreenEvents.remove(screen).register(current -> removed[0] = true);
 		CompletableFuture.runAsync(() -> client.execute(() -> {
-			hidden.forEach(widget -> widget.visible = true);
+			widgets.addAll(hidden);
 			if (!removed[0]) {
 				client.gui.setScreen(new MartiPauseScreen(screen));
 			}
