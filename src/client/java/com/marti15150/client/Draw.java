@@ -33,29 +33,18 @@ public final class Draw {
 
 	public static void frame(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int radius,
 			int border, int borderColor, int fill) {
-		for (int row = 0; row < h; row++) {
-			int outer = inset(row, h, radius);
-			if (row < border || row >= h - border) {
-				graphics.fill(x + outer, y + row, x + w - outer, y + row + 1, borderColor);
-				continue;
-			}
-			int inner = border + inset(row - border, h - border * 2, Math.max(0, radius - border));
-			inner = Math.max(inner, outer);
-			if (inner > outer) {
-				graphics.fill(x + outer, y + row, x + inner, y + row + 1, borderColor);
-				graphics.fill(x + w - inner, y + row, x + w - outer, y + row + 1, borderColor);
-			}
-			graphics.fill(x + inner, y + row, x + w - inner, y + row + 1, fill);
+		if (radius > 0) {
+			String name = String.format(Locale.ROOT, "box_%d_%d_%d_%d_%08x_%08x", w, h, radius, border, borderColor, fill);
+			image(graphics, name, x, y, w, h);
+			return;
 		}
-	}
-
-	private static int inset(int row, int h, int radius) {
-		double edge = Math.min(row + 0.5, h - row - 0.5);
-		if (edge >= radius) {
-			return 0;
+		if (border > 0) {
+			graphics.fill(x, y, x + w, y + border, borderColor);
+			graphics.fill(x, y + h - border, x + w, y + h, borderColor);
+			graphics.fill(x, y + border, x + border, y + h - border, borderColor);
+			graphics.fill(x + w - border, y + border, x + w, y + h - border, borderColor);
 		}
-		double distance = radius - edge;
-		return radius - (int) Math.round(Math.sqrt(radius * radius - distance * distance));
+		graphics.fill(x + border, y + border, x + w - border, y + h - border, fill);
 	}
 
 	private static int glyphWidth(char c) {

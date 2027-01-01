@@ -6,11 +6,22 @@ import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+
 public final class ModuleHud {
 	private static final EquipmentSlot[] ARMOR = {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
+
+	private static final Deque<Long> LEFT = new ArrayDeque<>();
+	private static final Deque<Long> RIGHT = new ArrayDeque<>();
+	private static boolean leftDown;
+	private static boolean rightDown;
 
 	public static boolean hidden;
 
@@ -23,6 +34,7 @@ public final class ModuleHud {
 		if (hidden || player == null) {
 			return;
 		}
+		countClicks(minecraft.options);
 		boolean old = Menus.isOld();
 		if (Module.ARMOR.enabled()) {
 			armor(graphics, player, old);
@@ -38,6 +50,26 @@ public final class ModuleHud {
 			keys(graphics, minecraft.options, width - 276, height - 394, old);
 		}
 		graphics.pose().popMatrix();
+	}
+
+	private static void countClicks(Options options) {
+		long now = System.currentTimeMillis();
+		boolean left = options.keyAttack.isDown();
+		boolean right = options.keyUse.isDown();
+		if (left && !leftDown) {
+			LEFT.add(now);
+		}
+		if (right && !rightDown) {
+			RIGHT.add(now);
+		}
+		leftDown = left;
+		rightDown = right;
+		while (!LEFT.isEmpty() && now - LEFT.peek() > 1000) {
+			LEFT.poll();
+		}
+		while (!RIGHT.isEmpty() && now - RIGHT.peek() > 1000) {
+			RIGHT.poll();
+		}
 	}
 
 	private static void box(GuiGraphicsExtractor graphics, int x, int y, int w, int h, boolean old, int fill) {
@@ -63,9 +95,10 @@ public final class ModuleHud {
 			PlayerInfo info = minecraft.getConnection().getPlayerInfo(player.getUUID());
 			ping = (info == null ? 0 : info.getLatency()) + " MS";
 		}
-		int count = (fps == null ? 0 : 1) + (ping == null ? 0 : 1);
+		String cps = Module.CPS.enabled() ? LEFT.size() + "/" + RIGHT.size() + " CPS" : null;
+		int count = (fps == null ? 0 : 1) + (ping == null ? 0 : 1) + (cps == null ? 0 : 1);
 		int x = width / 2 - (count * 230 + (count - 1) * 14) / 2;
-		for (String text : new String[]{fps, ping}) {
+		for (String text : new String[]{fps, ping, cps}) {
 			if (text != null) {
 				box(graphics, x, 8, 230, 68, old, Draw.HUD_FILL);
 				label(graphics, text, x, 8, 230, 68, old, false);
@@ -97,14 +130,20 @@ public final class ModuleHud {
 	}
 
 	private static void armor(GuiGraphicsExtractor graphics, LocalPlayer player, boolean old) {
-		int y = graphics.guiHeight() - 22;
-		for (int i = 0; i < ARMOR.length; i++) {
-			int x = graphics.guiWidth() / 2 - 91 - 32 - (ARMOR.length - i) * 24;
-			Draw.frame(graphics, x, y, 22, 22, old ? 0 : 6, old ? 1 : 0, 0xFF000000, Draw.HUD_FILL);
-			ItemStack stack = player.getItemBySlot(ARMOR[i]);
-			if (stack.isEmpty()) {
-				continue;
+		List<ItemStack> worn = new ArrayList<>();
+		for (EquipmentSlot slot : ARMOR) {
+			ItemStack stack = player.getItemBySlot(slot);
+			if (!stack.isEmpty()) {
+				worn.add(stack);
 			}
+		}
+		boolean offhand = !player.getOffhandItem().isEmpty() && player.getMainArm() == HumanoidArm.RIGHT;
+		int right = graphics.guiWidth() / 2 - 91 - (offhand ? 33 : 4);
+		int y = graphics.guiHeight() - 22;
+		for (int i = 0; i < worn.size(); i++) {
+			int x = right - 22 - (worn.size() - 1 - i) * 24;
+			Draw.frame(graphics, x, y, 22, 22, old ? 0 : 6, old ? 1 : 0, old ? 0xFF000000 : 0, Draw.HUD_FILL);
+			ItemStack stack = worn.get(i);
 			graphics.fakeItem(stack, x + 3, y + 3);
 			if (!stack.isDamageableItem()) {
 				continue;

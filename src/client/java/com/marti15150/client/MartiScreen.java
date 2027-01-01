@@ -44,15 +44,7 @@ public abstract class MartiScreen extends Screen {
 	}
 
 	protected void rounded(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int radius, int color) {
-		for (int row = 0; row < h; row++) {
-			int inset = 0;
-			double edge = Math.min(row + 0.5, h - row - 0.5);
-			if (edge < radius) {
-				double distance = radius - edge;
-				inset = radius - (int) Math.round(Math.sqrt(radius * radius - distance * distance));
-			}
-			graphics.fill(x + inset, y + row, x + w - inset, y + row + 1, color);
-		}
+		Draw.frame(graphics, x, y, w, h, radius, 0, 0, color);
 	}
 
 	private static int glyphWidth(char c) {

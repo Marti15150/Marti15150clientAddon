@@ -16,7 +16,8 @@ public enum Module {
 	PING("ping", 68, 39, "Show Ping"),
 	SCOREBOARD("scoreboard", 70, 50, "Hide Scoreboard"),
 	CHAT("chat", 94, 40, "Hide Chat"),
-	FULLBRIGHT("fullbright", 41, 53, "Fullbright");
+	FULLBRIGHT("fullbright", 41, 53, "Fullbright"),
+	CPS("cps", 86, 42, "CPS");
 
 	private static final Path FILE = FabricLoader.getInstance().getGameDir().resolve("marti15150-client/modules.properties");
 	private static Properties saved;
