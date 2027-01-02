@@ -46,6 +46,21 @@ public final class ModuleHud {
 		graphics.pose().pushMatrix();
 		graphics.pose().scale(scale, scale);
 		top(graphics, minecraft, player, width, old);
+		if (Module.COORDS.enabled()) {
+			box(graphics, 12, 12, 360, 140, old, Draw.HUD_FILL);
+			String[] position = {"X: " + player.getBlockX(), "Y: " + player.getBlockY(), "Z: " + player.getBlockZ()};
+			for (int i = 0; i < position.length; i++) {
+				if (old) {
+					graphics.pose().pushMatrix();
+					graphics.pose().translate(36, 28 + i * 40);
+					graphics.pose().scale(3.5F, 3.5F);
+					graphics.text(minecraft.font, position[i], 0, 0, 0xFFFFFFFF, false);
+					graphics.pose().popMatrix();
+				} else {
+					Draw.word(graphics, position[i], 36, 30 + i * 40, 4, false);
+				}
+			}
+		}
 		if (Module.KEYSTROKES.enabled()) {
 			keys(graphics, minecraft.options, width - 276, height - 394, old);
 		}

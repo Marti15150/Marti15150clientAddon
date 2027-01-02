@@ -35,6 +35,8 @@ public final class ModuleKeys {
 			}
 		});
 
+		ChatHeads.register();
+
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			while (OPEN.consumeClick()) {
 				if (client.player != null) {
@@ -42,6 +44,7 @@ public final class ModuleKeys {
 				}
 			}
 			fullbright(client);
+			Perspective.tick(client);
 		});
 	}
 

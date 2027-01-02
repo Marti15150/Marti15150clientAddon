@@ -17,7 +17,12 @@ public enum Module {
 	SCOREBOARD("scoreboard", 70, 50, "Hide Scoreboard"),
 	CHAT("chat", 94, 40, "Hide Chat"),
 	FULLBRIGHT("fullbright", 41, 53, "Fullbright"),
-	CPS("cps", 86, 42, "CPS");
+	CPS("cps", 86, 42, "CPS"),
+	COORDS("coords", 90, 65, "Coordinates"),
+	PERSPECTIVE("perspective", 90, 65, "Perspective"),
+	CHATHEADS("chatheads", 90, 65, "Chat Heads"),
+	NOEXPLOSIONS("noexplosions", 90, 65, "No Explosive Particles"),
+	NOPARTICLES("noparticles", 90, 65, "No Particles");
 
 	private static final Path FILE = FabricLoader.getInstance().getGameDir().resolve("marti15150-client/modules.properties");
 	private static Properties saved;

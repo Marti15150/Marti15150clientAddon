@@ -48,4 +48,4 @@ The output jar will be in `build/libs/`.
 
 ## License
 
-CC0-1.0
+All Rights Reserved. See `LICENSE`.

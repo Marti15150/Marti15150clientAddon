@@ -7,6 +7,10 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
 public abstract class MartiScreen extends Screen {
 	private static final String CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,-_:'!?%()/";
 	private static final int[] NARROW = {'I', 2, '1', 4, '.', 2, ',', 2, '-', 3, ':', 2, '\'', 2, '!', 2, '(', 2, ')', 2};
@@ -109,55 +113,68 @@ public abstract class MartiScreen extends Screen {
 		graphics.pose().popMatrix();
 	}
 
-	protected void character(GuiGraphicsExtractor graphics, int left, int top) {
+	private record Part(float x, float z, float y, int w, int h, int d, int u, int v, int layerU, int layerV,
+			float grow, boolean cape) {
+	}
+
+	protected void character(GuiGraphicsExtractor graphics, int left, int top, float yaw) {
 		boolean custom = MenuSkin.ready();
 		Identifier skin = custom ? MenuSkin.ID
 				: Identifier.withDefaultNamespace("textures/entity/player/wide/steve.png");
-		float p = 26.0F;
-		float center = left + 236;
-		float head = top + 14;
 		int arm = custom && MenuSkin.slim ? 3 : 4;
 		boolean old = custom && MenuSkin.legacy;
-		int height = old ? 32 : 64;
+		float sin = (float) Math.sin(yaw);
+		float cos = (float) Math.cos(yaw);
 
+		List<Part> parts = new ArrayList<>();
+		parts.add(new Part(0, 0, 0, 8, 8, 8, 0, 0, 32, 0, 0.5F, false));
+		parts.add(new Part(0, 0, 8, 8, 12, 4, 16, 16, old ? -1 : 16, 32, 0.25F, false));
+		parts.add(new Part(-4 - arm / 2.0F, 0, 8, arm, 12, 4, 40, 16, old ? -1 : 40, 32, 0.25F, false));
+		parts.add(new Part(4 + arm / 2.0F, 0, 8, arm, 12, 4, old ? 40 : 32, old ? 16 : 48, old ? -1 : 48, 48, 0.25F, false));
+		parts.add(new Part(-2, 0, 20, 4, 12, 4, 0, 16, old ? -1 : 0, 32, 0.25F, false));
+		parts.add(new Part(2, 0, 20, 4, 12, 4, old ? 0 : 16, old ? 16 : 48, old ? -1 : 0, 48, 0.25F, false));
 		if (MenuSkin.cape) {
-			part(graphics, MenuSkin.CAPE_ID, center - 6 * p, head + 8 * p, p * 1.2F, p * 1.0625F, 12, 1, 10, 16, 32);
+			parts.add(new Part(0, -2.7F, 8, 10, 16, 1, 0, 0, -1, 0, 0, true));
 		}
+		parts.sort(Comparator.comparingDouble((Part part) -> -part.x() * sin + part.z() * cos));
 
-		part(graphics, skin, center - 4 * p, head + 20 * p, p, p, 4, 20, 4, 12, height);
-		part(graphics, skin, center, head + 20 * p, p, p, old ? 4 : 20, old ? 20 : 52, 4, 12, height);
-		if (!old) {
-			layer(graphics, skin, center - 4 * p, head + 20 * p, p, 4, 36, 4, 12);
-			layer(graphics, skin, center, head + 20 * p, p, 4, 52, 4, 12);
+		float center = left + 236;
+		float head = top + 14;
+		for (Part part : parts) {
+			Identifier texture = part.cape() ? MenuSkin.CAPE_ID : skin;
+			int textureHeight = part.cape() || old ? 32 : 64;
+			cuboid(graphics, texture, part, part.u(), part.v(), 0, center, head, sin, cos, textureHeight);
+			if (part.layerU() >= 0) {
+				cuboid(graphics, texture, part, part.layerU(), part.layerV(), part.grow(), center, head, sin, cos,
+						textureHeight);
+			}
 		}
-
-		part(graphics, skin, center - 4 * p, head + 8 * p, p, p, 20, 20, 8, 12, height);
-		if (!old) {
-			layer(graphics, skin, center - 4 * p, head + 8 * p, p, 20, 36, 8, 12);
-		}
-
-		part(graphics, skin, center - (4 + arm) * p, head + 8 * p, p, p, 44, 20, arm, 12, height);
-		part(graphics, skin, center + 4 * p, head + 8 * p, p, p, old ? 44 : 36, old ? 20 : 52, arm, 12, height);
-		if (!old) {
-			layer(graphics, skin, center - (4 + arm) * p, head + 8 * p, p, 44, 36, arm, 12);
-			layer(graphics, skin, center + 4 * p, head + 8 * p, p, 52, 52, arm, 12);
-		}
-
-		part(graphics, skin, center - 4 * p, head, p, p, 8, 8, 8, 8, height);
-		layer(graphics, skin, center - 4 * p, head, p, 40, 8, 8, 8);
 	}
 
-	private void layer(GuiGraphicsExtractor graphics, Identifier skin, float x, float y, float p, int u, int v, int w, int h) {
-		int height = MenuSkin.ready() && MenuSkin.legacy ? 32 : 64;
-		part(graphics, skin, x - p / 2, y - p / 2, p * (w + 1) / w, p * (h + 1) / h, u, v, w, h, height);
-	}
-
-	private void part(GuiGraphicsExtractor graphics, Identifier texture, float x, float y, float px, float py,
-			int u, int v, int w, int h, int textureHeight) {
-		graphics.pose().pushMatrix();
-		graphics.pose().translate(x, y);
-		graphics.pose().scale(px, py);
-		graphics.blit(GuiPipeline.TEXTURED, texture, 0, 0, u, v, w, h, 64, textureHeight);
-		graphics.pose().popMatrix();
+	private void cuboid(GuiGraphicsExtractor graphics, Identifier texture, Part part, int u, int v, float grow,
+			float center, float head, float sin, float cos, int textureHeight) {
+		float p = 26.0F;
+		int w = part.w();
+		int d = part.d();
+		// right side, front, left side, back
+		int[] normalX = {-1, 0, 1, 0};
+		int[] normalZ = {0, 1, 0, -1};
+		int[] faceWidth = {d, w, d, w};
+		int[] offset = part.cape() ? new int[]{d + w, d + w + d, 0, d} : new int[]{0, d, d + w, d + w + d};
+		for (int face = 0; face < 4; face++) {
+			float facing = -normalX[face] * sin + normalZ[face] * cos;
+			if (facing <= 0.01F) {
+				continue;
+			}
+			float x = part.x() + normalX[face] * (w / 2.0F + grow);
+			float z = part.z() + normalZ[face] * (d / 2.0F + grow);
+			float width = (faceWidth[face] + grow * 2) * facing;
+			graphics.pose().pushMatrix();
+			graphics.pose().translate(center + p * (x * cos + z * sin - width / 2), head + p * (part.y() - grow));
+			graphics.pose().scale(p * width / faceWidth[face], p * (part.h() + grow * 2) / part.h());
+			graphics.blit(GuiPipeline.TEXTURED, texture, 0, 0, u + offset[face], v + d, faceWidth[face], part.h(),
+					64, textureHeight);
+			graphics.pose().popMatrix();
+		}
 	}
 }

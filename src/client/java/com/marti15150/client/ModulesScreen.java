@@ -21,12 +21,12 @@ public class ModulesScreen extends MartiScreen {
 			area(left() + 1495, top() + 30, 80, 80, this::onClose);
 		}
 		for (Module module : Module.values()) {
-			int column = module.ordinal() % 4;
-			int row = module.ordinal() / 4;
+			int column = module.ordinal() % 5;
+			int row = module.ordinal() / 5;
 			if (old) {
-				area(left() + 26 + column * 210, top() + 82 + row * 175, 190, 156, module::toggle);
+				area(left() + 28 + column * 185, top() + 74 + row * 158, 168, 146, module::toggle);
 			} else {
-				area(left() + 55 + column * 385, top() + 160 + row * 315, 340, 275, module::toggle);
+				area(left() + 62 + column * 300, top() + 160 + row * 258, 280, 230, module::toggle);
 			}
 		}
 	}
@@ -62,15 +62,30 @@ public class ModulesScreen extends MartiScreen {
 		Draw.word(graphics, "MARTI15150 CLIENT", x + 148, y + 52, 6, false);
 		Draw.word(graphics, "X", x + 1515, y + 48, 8, false);
 		for (Module module : Module.values()) {
-			int tileX = x + 55 + module.ordinal() % 4 * 385;
-			int tileY = y + 160 + module.ordinal() / 4 * 315;
-			boolean over = hover(graphics, tileX, tileY, 340, 275);
-			Draw.frame(graphics, tileX, tileY, 340, 275, 40, 9, over ? 0xFFFFFFFF : 0x99A0A0A0, Draw.HUD_FILL);
-			Draw.scaled(graphics, module.icon, tileX + 170 - module.iconWidth, tileY + 102 - module.iconHeight,
-					module.iconWidth, module.iconHeight, 2);
-			Draw.frame(graphics, tileX, tileY + 203, 340, 72, 32, 0, 0, module.enabled() ? 0xFF22D04A : 0xFFED1C24);
-			Draw.centered(graphics, module.title, tileX + 170, tileY + 226, 3.6F);
+			int tileX = x + 62 + module.ordinal() % 5 * 300;
+			int tileY = y + 160 + module.ordinal() / 5 * 258;
+			boolean over = hover(graphics, tileX, tileY, 280, 230);
+			Draw.frame(graphics, tileX, tileY, 280, 230, 36, 8, over ? 0xFFFFFFFF : 0x99A0A0A0, Draw.HUD_FILL);
+			float size = 120.0F / Math.max(module.iconWidth, module.iconHeight * 1.4F);
+			Draw.scaled(graphics, module.icon, tileX + 140 - module.iconWidth * size / 2,
+					tileY + 88 - module.iconHeight * size / 2, module.iconWidth, module.iconHeight, size);
+			Draw.frame(graphics, tileX, tileY + 170, 280, 60, 28, 0, 0, module.enabled() ? 0xFF22D04A : 0xFFED1C24);
+			String[] lines = lines(module.title);
+			if (lines.length == 1) {
+				Draw.centered(graphics, lines[0], tileX + 140, tileY + 188, 3.4F);
+			} else {
+				Draw.centered(graphics, lines[0], tileX + 140, tileY + 176, 3);
+				Draw.centered(graphics, lines[1], tileX + 140, tileY + 203, 3);
+			}
 		}
+	}
+
+	private static String[] lines(String title) {
+		if (title.length() <= 13) {
+			return new String[]{title};
+		}
+		int space = title.lastIndexOf(' ');
+		return new String[]{title.substring(0, space), title.substring(space + 1)};
 	}
 
 	private void drawOld(GuiGraphicsExtractor graphics, int x, int y) {
@@ -84,21 +99,22 @@ public class ModulesScreen extends MartiScreen {
 		graphics.pose().popMatrix();
 		Draw.vanilla(graphics, "x", x + 934, y + 18, 3.5F, 0xFFFFFFFF);
 		for (Module module : Module.values()) {
-			int tileX = x + 26 + module.ordinal() % 4 * 210;
-			int tileY = y + 82 + module.ordinal() / 4 * 175;
-			boolean over = hover(graphics, tileX, tileY, 190, 156);
-			Draw.frame(graphics, tileX, tileY, 190, 156, 0, 9, over ? 0xFFFFFFFF : 0xFF000000, Draw.HUD_FILL);
-			boolean two = module == Module.SCOREBOARD;
-			Draw.scaled(graphics, module.icon, tileX + 95 - module.iconWidth / 2.0F, tileY + (two ? 14 : 18),
-					module.iconWidth, module.iconHeight, 1);
-			if (two) {
-				Draw.vanilla(graphics, "Hide", tileX + 95, tileY + 68, 2.4F, 0xFFFFFFFF);
-				Draw.vanilla(graphics, "Scoreboard", tileX + 95, tileY + 90, 2.4F, 0xFFFFFFFF);
+			int tileX = x + 28 + module.ordinal() % 5 * 185;
+			int tileY = y + 74 + module.ordinal() / 5 * 158;
+			boolean over = hover(graphics, tileX, tileY, 168, 146);
+			Draw.frame(graphics, tileX, tileY, 168, 146, 0, 8, over ? 0xFFFFFFFF : 0xFF000000, Draw.HUD_FILL);
+			float size = 64.0F / Math.max(module.iconWidth, module.iconHeight * 1.4F);
+			Draw.scaled(graphics, module.icon, tileX + 84 - module.iconWidth * size / 2,
+					tileY + 38 - module.iconHeight * size / 2, module.iconWidth, module.iconHeight, size);
+			String[] lines = lines(module.title);
+			if (lines.length == 1) {
+				Draw.vanilla(graphics, lines[0], tileX + 84, tileY + 78, 2.2F, 0xFFFFFFFF);
 			} else {
-				Draw.vanilla(graphics, module.title, tileX + 95, tileY + 82, 2.4F, 0xFFFFFFFF);
+				Draw.vanilla(graphics, lines[0], tileX + 84, tileY + 66, 2, 0xFFFFFFFF);
+				Draw.vanilla(graphics, lines[1], tileX + 84, tileY + 86, 2, 0xFFFFFFFF);
 			}
-			graphics.fill(tileX + 9, tileY + 111, tileX + 181, tileY + 147, module.enabled() ? 0xFF22FF00 : 0xFFED1C24);
-			Draw.vanilla(graphics, module.enabled() ? "Enabled" : "Disabled", tileX + 95, tileY + 119, 2.6F, 0xFFFFFFFF);
+			graphics.fill(tileX + 8, tileY + 106, tileX + 160, tileY + 138, module.enabled() ? 0xFF22FF00 : 0xFFED1C24);
+			Draw.vanilla(graphics, module.enabled() ? "Enabled" : "Disabled", tileX + 84, tileY + 113, 2.3F, 0xFFFFFFFF);
 		}
 	}
 
